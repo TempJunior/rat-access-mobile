@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { verificarAcesso } from "./api";
 import { CameraFoto } from "./CameraFoto";
 import { estilos } from "./estilos";
@@ -36,7 +36,13 @@ export function TelaEntrar() {
             <TextInput style={estilos.campo} placeholder="E-mail" value={email} onChangeText={setEmail}
                 autoCapitalize="none" keyboardType="email-address" />
             <CameraFoto foto={foto} aoMudar={setFoto} />
-            <Button title="Entrar" onPress={enviar} disabled={enviando} />
+            <Pressable
+                style={({ pressed }) => [estilos.botao, pressed && { opacity: 0.7 }]}
+                onPress={enviar}
+                disabled={enviando}
+            >
+                <Text style={estilos.textoBotao}>Enviar</Text>
+            </Pressable>
             <Text style={estilos.mensagem}>{mensagem}</Text>
         </View>
     );

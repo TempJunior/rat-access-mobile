@@ -1,19 +1,29 @@
 import { useRef, useState } from "react";
-import { Button, Image, StyleSheet, Text, View } from "react-native";
+import { Button, Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { estilos } from "./estilos";
 
 type Props = { foto: string | null; aoMudar: (uri: string | null) => void };
 
 export function CameraFoto({ foto, aoMudar }: Props) {
     const [permissao, pedirPermissao] = useCameraPermissions();
     const [pronta, setPronta] = useState(false);
+    const [tirando, setTirando] = useState(false)
     const camera = useRef<CameraView>(null);
+    const [mensagem, setMensagem] = useState('');
 
     async function tirarFoto() {
-        const resultado = await camera.current?.takePictureAsync({ quality: 0.5 });
-        if (resultado) {
-            setPronta(false);
-            aoMudar(resultado.uri);
+        setTirando(true);
+        setMensagem('');
+        try {
+            const resultado = await camera.current?.takePictureAsync({ quality: 0.5 });
+            if (resultado) {
+                aoMudar(resultado.uri);
+            }
+        } catch (erro) {
+            setMensagem((erro as Error).message)
+        } finally {
+            setTirando(false)
         }
     }
 
@@ -32,7 +42,9 @@ export function CameraFoto({ foto, aoMudar }: Props) {
         <View>
             <CameraView ref={camera} facing="front" style={styles.quadro}
                 onCameraReady={() => setPronta(true)} />
-            <Button title="Tirar foto" onPress={tirarFoto} disabled={!pronta} />
+            <Pressable style={({ pressed }) => [estilos.botao, pressed && { opacity: 0.7 }]} onPress={tirarFoto} disabled={!pronta || tirando}>
+                <Text style={estilos.textoBotao}>{foto ? 'Tirar outra foto' : 'Tirar foto'}</Text>
+            </Pressable>
         </View>
     )
 }

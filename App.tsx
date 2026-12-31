@@ -13,8 +13,8 @@ export default function App() {
   return (
     <ScrollView contentContainerStyle={estilos.tela} keyboardShouldPersistTaps="handled">
       <View style={estilos.menu}>
-        <Button title="Entrar" onPress={() => setTela('entrar')} />
-        <Button title="Cadastrar" onPress={() => setTela('cadastro')} />
+        <Button color="#2563eb" title="Entrar" onPress={() => setTela('entrar')} />
+        <Button color="#2563eb" title="Cadastrar" onPress={() => setTela('cadastro')} />
       </View>
       {tela === 'entrar' ? <TelaEntrar /> : <TelaCadastro />}
       <StatusBar style="auto" />
