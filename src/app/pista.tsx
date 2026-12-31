@@ -1,3 +1,4 @@
+import { useAudioPlayer } from "expo-audio";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo } from "react-native";
@@ -8,9 +9,18 @@ import { useSessao } from "../sessao";
 import { Tela } from "../Tela";
 import { Texto, Titulo } from "../Texto";
 
+const musicaPista = require('../../assets/musica-pista.mp3');
+
 export default function Pista() {
     const { sair } = useSessao();
     const [animar, setAnimar] = useState<boolean | null>(null);
+    // O player e liberado sozinho ao sair da tela, e a musica para junto.
+    const musica = useAudioPlayer(musicaPista);
+
+    useEffect(() => {
+        musica.loop = true;
+        musica.play();
+    }, [musica]);
 
     useEffect(() => {
         AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((reduzir) => setAnimar(!reduzir));

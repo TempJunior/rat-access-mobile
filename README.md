@@ -24,7 +24,7 @@ rat-access-app  ──►  rat-gatekeeper-api  ──►  rat-like-face-engine
 - **Tela inicial:** apresenta o projeto e leva para o app.
 - **Cadastrar:** envia nome, email e foto para registrar um usuário.
 - **Entrar:** envia email e foto, e abre a pista ou nega o acesso com um susto.
-- **Pista:** tela interna, só abre quando a API devolve `allowed: true`. Tem um rato dançando em pixel art.
+- **Pista:** tela interna, só abre quando a API devolve `allowed: true`. Tem um rato dançando em pixel art, com música.
 - **Sem rolagem:** a câmera se ajusta ao espaço livre para tudo caber na tela.
 - **Câmera frontal:** pede a permissão e tira a foto dentro do próprio app.
 - **Mensagens de erro:** mostra o motivo devolvido pela Gatekeeper, como email já cadastrado ou nenhum rosto na foto.
@@ -39,7 +39,7 @@ rat-access-app  ──►  rat-gatekeeper-api  ──►  rat-like-face-engine
 | TypeScript | 6.0 | Linguagem |
 | Expo Router | 58 | Rotas e proteção da tela interna |
 | expo-image | 58 | Fotos de fundo e animação do rato |
-| expo-audio | 58 | Som do susto |
+| expo-audio | 58 | Som do susto e música da pista |
 | expo-camera | 58 | Permissão e captura da foto |
 | expo-file-system | 58 | Leitura da foto para o envio |
 | Docker | Node 22 | Servidor de desenvolvimento em container |
