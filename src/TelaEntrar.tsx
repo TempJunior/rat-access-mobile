@@ -12,7 +12,7 @@ export function TelaEntrar() {
 
     async function enviar() {
 
-        if (!email.trim || !foto) {
+        if (!email.trim() || !foto) {
             setMensagem('Preencha o e-mail e tire a foto.')
             return;
         }
