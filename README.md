@@ -21,8 +21,11 @@ rat-access-app  ──►  rat-gatekeeper-api  ──►  rat-like-face-engine
 
 # Funcionalidades
 
+- **Tela inicial:** apresenta o projeto e leva para o app.
 - **Cadastrar:** envia nome, email e foto para registrar um usuário.
-- **Entrar:** envia email e foto, e mostra `Liberado` ou `Acesso negado`.
+- **Entrar:** envia email e foto, e abre a pista ou nega o acesso com um susto.
+- **Pista:** tela interna, só abre quando a API devolve `allowed: true`. Tem um rato dançando em pixel art.
+- **Sem rolagem:** a câmera se ajusta ao espaço livre para tudo caber na tela.
 - **Câmera frontal:** pede a permissão e tira a foto dentro do próprio app.
 - **Mensagens de erro:** mostra o motivo devolvido pela Gatekeeper, como email já cadastrado ou nenhum rosto na foto.
 
@@ -34,6 +37,9 @@ rat-access-app  ──►  rat-gatekeeper-api  ──►  rat-like-face-engine
 | React Native | 0.88 | Interface mobile |
 | React | 19.3 | Componentes e estado |
 | TypeScript | 6.0 | Linguagem |
+| Expo Router | 58 | Rotas e proteção da tela interna |
+| expo-image | 58 | Fotos de fundo e animação do rato |
+| expo-audio | 58 | Som do susto |
 | expo-camera | 58 | Permissão e captura da foto |
 | expo-file-system | 58 | Leitura da foto para o envio |
 | Docker | Node 22 | Servidor de desenvolvimento em container |
@@ -172,10 +178,13 @@ docker compose down
 
 # Como usar
 
-1. Na aba **Cadastrar**, preencha nome e email e permita o uso da câmera.
-2. Toque em **Tirar foto**, com apenas um rosto no quadro, e depois em **Cadastrar**. O app não mostra uma prévia da foto.
-3. Na aba **Entrar**, informe o mesmo email, tire uma nova foto e toque em **Entrar**.
-4. Confira o resultado: `Liberado` ou `Acesso negado`.
+1. Na tela inicial, toque em **Entrar no app**.
+2. Na aba **Cadastrar**, preencha nome e email e permita o uso da câmera.
+3. Toque no botão redondo para tirar a foto, com apenas um rosto no quadro, e depois em **Cadastrar**. Se não gostar da foto, toque em **Tirar outra foto**.
+4. Na aba **Entrar**, informe o mesmo email, tire uma nova foto e toque em **Entrar**.
+5. Se o rosto conferir, o app abre a pista. Se não, um rato bem feio pula na tela e aparece `Você foi pego, seu RATO!`. O botão **Sair** volta para a tela inicial.
+
+O acesso vale só enquanto o app está aberto: ao recarregar, é preciso entrar de novo.
 
 # Integração com a API
 
@@ -190,17 +199,29 @@ Os dados são enviados como `multipart/form-data`. As respostas e os códigos de
 
 ```text
 rat-access-app/
-├── App.tsx               # Menu e troca entre as telas
-├── index.ts              # Ponto de entrada
 ├── app.json              # Configuração do Expo
 ├── Dockerfile
-├── assets/               # Ícones e splash
+├── assets/               # Ícones, fotos de fundo e rato dançando
 └── src/
+    ├── app/              # Rotas (Expo Router)
+    │   ├── _layout.tsx   # Fontes, sessão e rotas protegidas
+    │   ├── index.tsx     # Tela inicial
+    │   ├── entrar.tsx    # Verificação de acesso
+    │   ├── cadastrar.tsx # Cadastro
+    │   └── pista.tsx     # Tela interna, só com acesso liberado
     ├── api.ts            # Chamadas para a Gatekeeper
-    ├── CameraFoto.tsx    # Permissão e captura da foto
-    ├── TelaCadastro.tsx  # Tela de cadastro
-    ├── TelaEntrar.tsx    # Tela de verificação de acesso
-    └── estilos.ts        # Estilos compartilhados
+    ├── sessao.tsx        # Guarda se o acesso foi liberado
+    ├── CameraFoto.tsx    # Permissão, captura e prévia da foto
+    ├── Abas.tsx          # Troca entre Entrar e Cadastrar
+    ├── Aviso.tsx         # Resultado e mensagens de erro
+    ├── Susto.tsx         # Jump scare do acesso negado
+    ├── Botao.tsx         # Botão padrão
+    ├── Campo.tsx         # Campo de texto com rótulo
+    ├── Tela.tsx          # Base das telas, com foto de fundo opcional
+    ├── Texto.tsx         # Texto e título
+    ├── imagens.ts        # Imagens usadas nas telas
+    ├── estilos.ts        # Estilos compartilhados
+    └── tema.ts           # Cores e fontes
 ```
 
 # Problemas comuns
@@ -214,6 +235,10 @@ rat-access-app/
 **O QR Code não abre o app**
 
 Confira se o firewall libera a porta `8081` e, no Docker, se o `HOST_IP` está correto. Depois de mudar o `HOST_IP`, rode `docker compose up -d` de novo.
+
+**`Unable to resolve module` no Docker, depois de atualizar o projeto**
+
+O container está com o `node_modules` antigo. Recrie com `docker compose up --build -V -d`.
 
 # Licença
 
